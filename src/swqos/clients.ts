@@ -91,11 +91,8 @@ export const MIN_TIP_HELIUS = 0.000005;        // swqos_only
 export const MIN_TIP_HELIUS_NORMAL = 0.0002;   // 普通模式
 export const MIN_TIP_STELLIUM = 0.0001;
 export const MIN_TIP_LIGHTSPEED = 0.0001;
-export const MIN_TIP_NEXT_BLOCK = 0.001;
 export const MIN_TIP_SOYAS = 0.001;
 export const MIN_TIP_SPEEDLANDING = 0.001;
-export const MIN_TIP_SOLAMI = 0.0001;
-export const MIN_TIP_LUNARLANDER = 0.001;
 export const MIN_TIP_GLAIVE = 0.0001;
 export const MIN_TIP_DEFAULT = 0.00001;
 
@@ -227,17 +224,6 @@ const STELLIUM_TIP_ACCOUNTS = [
   'ste11TMV68LMi1BguM4RQujtbNCZvf1sjsASpqgAvSX',
 ];
 
-const NEXT_BLOCK_TIP_ACCOUNTS = [
-  'NextbLoCkVtMGcV47JzewQdvBpLqT9TxQFozQkN98pE',
-  'NexTbLoCkWykbLuB1NkjXgFWkX9oAtcoagQegygXXA2',
-  'NeXTBLoCKs9F1y5PJS9CKrFNNLU1keHW71rfh7KgA1X',
-  'NexTBLockJYZ7QD7p2byrUa6df8ndV2WSd8GkbWqfbb',
-  'neXtBLock1LeC67jYd1QdAa32kbVeubsfPNTJC1V5At',
-  'nEXTBLockYgngeRmRrjDV31mGSekVPqZoMGhQEZtPVG',
-  'NEXTbLoCkB51HpLBLojQfpyVAMorm3zzKg7w9NFdqid',
-  'nextBLoCkPMgmG8ZgJtABeScP35qLa2AMCNKntAP7Xc',
-];
-
 const SOYAS_TIP_ACCOUNTS = [
   'soyas4s6L8KWZ8rsSk1mF3d1mQScoTGGAgjk98bF8nP',
   'soyascXFW5wEEYiwfEmHy2pNwomqzvggJosGVD6TJdY',
@@ -260,32 +246,6 @@ const SPEEDLANDING_TIP_ACCOUNTS = [
   'SpeedLdTJXh2RKpXEaP8JCxkWoUVXhtdPQ1EnxBJMxc',
   'SpEediGKLbbXndSYTzwmz6Z3NDgHQLDcTDEvGFkSMH9',
   'speede8xCcUq2Tiv1efXeTuE3k9TDNq8TnGKaKSc6J4',
-];
-
-const SOLAMI_TIP_ACCOUNTS = [
-  '15qWd4huAkoxvhDsHMfpUn27TW1YBYMMJJ2jkAkbeam',
-  '9XuGciSwr5wb7dLTQm91JhuBTvj3GG8WjuRDc3obeam',
-  'kiQioJNyFG7pU36ELLsRKXkeT48kFbk3b6rSgrWbeam',
-  'kjmVhW1UzJrW2sU5bY5NtZ79jpvjSStsj37Pzmabeam',
-  'kREnjPWFpt4AHeY5pijPmyXaCrMnbatUQJo7d3Xbeam',
-  'praRZG6N6MdbsT4EFpKgZJWReZGXQhAMFcH68oCbeam',
-  'SqoKQKU5uwBxovq3R7yEBxFwptc4z7vwoghU3M9beam',
-  'sV72TY66T1RfmDSeHPPbwX6wwJ3bBv5hd4ehJ8tbeam',
-  'swf8MyEeLo7gtRUo27UuJj6naCASUrypU7dbteSbeam',
-  'uiuaQsxA47JybQAVN4FTfYuoEDkMiXV1r591Aewbeam',
-];
-
-const LUNARLANDER_TIP_ACCOUNTS = [
-  'moon17L6BgxXRX5uHKudAmqVF96xia9h8ygcmG2sL3F',
-  'moon26Sek222Md7ZydcAGxoKG832DK36CkLrS3PQY4c',
-  'moon7fwyajcVstMoBnVy7UBcTx87SBtNoGGAaH2Cb8V',
-  'moonBtH9HvLHjLqi9ivyrMVKgFUsSfrz9BwQ9khhn1u',
-  'moonCJg8476LNFLptX1qrK8PdRsA1HD1R6XWyu9MB93',
-  'moonF2sz7qwAtdETnrgxNbjonnhGGjd6r4W4UC9284s',
-  'moonKfftMiGSak3cezvhEqvkPSzwrmQxQHXuspC96yj',
-  'moonQBUKBpkifLcTd78bfxxt4PYLwmJ5admLW6cBBs8',
-  'moonXwpKwoVkMegt5Bc776cSW793X1irL5hHV1vJ3JA',
-  'moonZ6u9E2fgk6eWd82621eLPHt9zuJuYECXAYjMY1C',
 ];
 
 const GLAIVE_TIP_ACCOUNTS = [
@@ -455,19 +415,6 @@ export const STELLIUM_ENDPOINTS: Record<SwqosRegion, string> = {
   [SwqosRegion.Default]: 'http://fra1.flashrpc.com',
 };
 
-export const NEXT_BLOCK_ENDPOINTS: Record<SwqosRegion, string> = {
-  [SwqosRegion.NewYork]: 'http://ny.nextblock.io',
-  [SwqosRegion.Frankfurt]: 'http://fra.nextblock.io',
-  [SwqosRegion.Amsterdam]: 'http://ams.nextblock.io',
-  [SwqosRegion.Dublin]: 'http://dublin.nextblock.io',
-  [SwqosRegion.SLC]: 'http://slc.nextblock.io',
-  [SwqosRegion.Tokyo]: 'http://tokyo.nextblock.io',
-  [SwqosRegion.London]: 'http://london.nextblock.io',
-  [SwqosRegion.LosAngeles]: 'http://slc.nextblock.io',
-  [SwqosRegion.Singapore]: 'http://sgp.nextblock.io',
-  [SwqosRegion.Default]: 'http://fra.nextblock.io',
-};
-
 export const SOYAS_ENDPOINTS: Record<SwqosRegion, string> = {
   [SwqosRegion.NewYork]: 'nyc.landing.soyas.xyz:9000',
   [SwqosRegion.Frankfurt]: 'fra.landing.soyas.xyz:9000',
@@ -492,45 +439,6 @@ export const SPEEDLANDING_ENDPOINTS: Record<SwqosRegion, string> = {
   [SwqosRegion.LosAngeles]: 'ny.speedlanding.trade:17778',
   [SwqosRegion.Singapore]: 'sgp.speedlanding.trade:17778',
   [SwqosRegion.Default]: 'fra.speedlanding.trade:17778',
-};
-
-export const SOLAMI_ENDPOINTS: Record<SwqosRegion, string> = {
-  [SwqosRegion.NewYork]: 'beam.solami.dev:11000',
-  [SwqosRegion.Frankfurt]: 'beam.solami.dev:11000',
-  [SwqosRegion.Amsterdam]: 'beam.solami.dev:11000',
-  [SwqosRegion.Dublin]: 'beam.solami.dev:11000',
-  [SwqosRegion.SLC]: 'beam.solami.dev:11000',
-  [SwqosRegion.Tokyo]: 'beam.solami.dev:11000',
-  [SwqosRegion.Singapore]: 'beam.solami.dev:11000',
-  [SwqosRegion.London]: 'beam.solami.dev:11000',
-  [SwqosRegion.LosAngeles]: 'beam.solami.dev:11000',
-  [SwqosRegion.Default]: 'beam.solami.dev:11000',
-};
-
-export const LUNARLANDER_ENDPOINTS: Record<SwqosRegion, string> = {
-  [SwqosRegion.NewYork]: 'http://nyc-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.Frankfurt]: 'http://fra-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.Amsterdam]: 'http://ams-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.Dublin]: 'http://ams-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.SLC]: 'http://ash-2.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.Tokyo]: 'http://tyo-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.Singapore]: 'http://tyo-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.London]: 'http://fra-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.LosAngeles]: 'http://nyc-1.prod.lunar-lander.hellomoon.io',
-  [SwqosRegion.Default]: 'http://nyc-1.prod.lunar-lander.hellomoon.io',
-};
-
-export const LUNARLANDER_QUIC_ENDPOINTS: Record<SwqosRegion, string> = {
-  [SwqosRegion.NewYork]: 'nyc-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.Frankfurt]: 'fra-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.Amsterdam]: 'ams-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.Dublin]: 'ams-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.SLC]: 'ash-2.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.Tokyo]: 'tyo-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.Singapore]: 'tyo-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.London]: 'fra-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.LosAngeles]: 'nyc-1.prod.lunar-lander.hellomoon.io:16888',
-  [SwqosRegion.Default]: 'nyc-1.prod.lunar-lander.hellomoon.io:16888',
 };
 
 export const GLAIVE_ENDPOINTS: Record<SwqosRegion, string> = {
@@ -1675,62 +1583,6 @@ export class LightspeedClient extends BaseClient {
   }
 }
 
-// ===== NextBlock Client =====
-
-export class NextBlockClient extends BaseClient {
-  private tipAccounts = NEXT_BLOCK_TIP_ACCOUNTS;
-
-  constructor(
-    private rpcUrl: string,
-    private endpoint: string,
-    private authToken?: string
-  ) {
-    super();
-  }
-
-  async sendTransaction(
-    tradeType: TradeType,
-    transaction: Buffer,
-    waitConfirmation: boolean
-  ): Promise<string> {
-    const encoded = transaction.toString('base64');
-
-    const payload = {
-      transaction: { content: encoded },
-      frontRunningProtection: false,
-    };
-
-    const headers: Record<string, string> = {};
-    if (this.authToken) {
-      headers['Authorization'] = this.authToken;
-    }
-
-    const url = `${this.endpoint}/api/v2/submit`;
-    const result = (await this.post(url, payload, headers)) as any;
-
-    if (result.error) {
-      throw new TradeError(result.error.code || 500, result.error.message || String(result.error));
-    }
-    if (result.reason) {
-      throw new TradeError(500, result.reason);
-    }
-
-    return extractSubmitSignature(result);
-  }
-
-  getTipAccount(): string {
-    return randomChoice(this.tipAccounts);
-  }
-
-  getSwqosType(): SwqosType {
-    return SwqosType.NextBlock;
-  }
-
-  minTipSol(): number {
-    return MIN_TIP_NEXT_BLOCK;
-  }
-}
-
 // ===== Default RPC Client =====
 
 export class DefaultClient extends BaseClient {
@@ -1777,7 +1629,7 @@ export class DefaultClient extends BaseClient {
   }
 }
 
-// ===== QUIC helper (Astralane / Soyas / Speedlanding / Solami) =====
+// ===== QUIC helper (Astralane / Soyas / Speedlanding) =====
 
 /**
  * Send raw transaction bytes via QUIC to a Solana TPU endpoint.
@@ -2044,27 +1896,6 @@ export function signatureFromSerializedTransaction(raw: Buffer | Uint8Array): st
   return bs58.encode(data.subarray(1, 65));
 }
 
-function solanaKeypairSecretFromBase58(apiKey?: string): Uint8Array {
-  if (!apiKey) {
-    throw new TradeError(400, 'Solami api token is required and must be a base58-encoded Solana keypair');
-  }
-  let decoded: Uint8Array;
-  try {
-    decoded = bs58.decode(apiKey.trim());
-  } catch (e) {
-    throw new TradeError(400, `Solami api token base58 decode failed: ${e instanceof Error ? e.message : String(e)}`);
-  }
-  if (decoded.length !== 64) {
-    throw new TradeError(400, `Solami api token must decode to 64 bytes, got ${decoded.length}`);
-  }
-  return decoded;
-}
-
-async function solamiClientCertificate(apiKey?: string): Promise<{ key: string; cert: string }> {
-  const pems = await createEd25519ClientCertificate(solanaKeypairSecretFromBase58(apiKey));
-  return { key: pems.private, cert: pems.cert };
-}
-
 function hostPortFromHttp(endpoint: string, port: number): { host: string; port: number } {
   try {
     const url = new URL(endpoint);
@@ -2272,57 +2103,6 @@ export class SpeedlandingClient implements SwqosClient {
   minTipSol(): number { return MIN_TIP_SPEEDLANDING; }
 }
 
-// ===== Solami Client =====
-
-/**
- * Solami SWQOS client.
- *
- * Transport: QUIC with ALPN "solana-tpu".
- * Endpoint:  host:port (Rust default: beam.solami.dev:11000)
- * SNI:       "solami-beam" (Rust SDK SOLAMI_SERVER constant)
- */
-export class SolamiClient implements SwqosClient {
-  private readonly tipAccount: string;
-  private readonly host: string;
-  private readonly port: number;
-
-  constructor(
-    private readonly rpcUrl: string,
-    private readonly endpoint: string,
-    private readonly apiKey?: string,
-  ) {
-    this.tipAccount = randomChoice(SOLAMI_TIP_ACCOUNTS);
-    const lastColon = endpoint.lastIndexOf(':');
-    this.host = lastColon >= 0 ? endpoint.slice(0, lastColon) : endpoint;
-    this.port = lastColon >= 0 ? parseInt(endpoint.slice(lastColon + 1), 10) : 11000;
-  }
-
-  async sendTransaction(
-    _tradeType: TradeType,
-    transaction: Buffer,
-    _waitConfirmation: boolean,
-  ): Promise<string> {
-    const pems = await solamiClientCertificate(this.apiKey);
-    await sendViaQUIC(this.host, this.port, 'solami-beam', new Uint8Array(transaction), pems);
-    return signatureFromSerializedTransaction(transaction);
-  }
-
-  async sendTransactions(
-    tradeType: TradeType,
-    transactions: Buffer[],
-    waitConfirmation: boolean,
-  ): Promise<string[]> {
-    for (const tx of transactions) {
-      await this.sendTransaction(tradeType, tx, waitConfirmation);
-    }
-    return transactions.map(tx => signatureFromSerializedTransaction(tx));
-  }
-
-  getTipAccount(): string { return this.tipAccount; }
-  getSwqosType(): SwqosType { return SwqosType.Solami; }
-  minTipSol(): number { return MIN_TIP_SOLAMI; }
-}
-
 function parseHostPort(endpoint: string, defaultPort: number): { host: string; port: number } {
   if (/^https?:\/\//.test(endpoint)) {
     return hostPortFromHttp(endpoint, defaultPort);
@@ -2376,106 +2156,6 @@ function buildGlaiveAuthFrame(apiKey: string, mevProtection: boolean): Uint8Arra
   frame.set(uuidBytes, 0);
   frame[16] = mevProtection ? 1 : 0;
   return frame;
-}
-
-// ===== LunarLander Client =====
-
-export class LunarLanderClient extends BaseClient {
-  private tipAccounts = LUNARLANDER_TIP_ACCOUNTS;
-
-  constructor(
-    private rpcUrl: string,
-    private endpoint: string,
-    private authToken?: string
-  ) {
-    super();
-  }
-
-  async sendTransaction(
-    tradeType: TradeType,
-    transaction: Buffer,
-    waitConfirmation: boolean
-  ): Promise<string> {
-    const url = `${this.endpoint.replace(/\/$/, '')}/send-bin`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/octet-stream',
-        'x-api-key': this.authToken || '',
-      },
-      body: transaction,
-    });
-    if (!response.ok) {
-      throw new TradeError(response.status, `LunarLander sendTransaction failed: ${response.status}`);
-    }
-    await response.arrayBuffer();
-    return signatureFromSerializedTransaction(transaction);
-  }
-
-  getTipAccount(): string {
-    return randomChoice(this.tipAccounts);
-  }
-  getSwqosType(): SwqosType {
-    return SwqosType.LunarLander;
-  }
-  minTipSol(): number {
-    return MIN_TIP_LUNARLANDER;
-  }
-}
-
-export class LunarLanderQuicClient implements SwqosClient {
-  private readonly tipAccounts = LUNARLANDER_TIP_ACCOUNTS;
-  private readonly host: string;
-  private readonly port: number;
-
-  constructor(
-    private readonly rpcUrl: string,
-    endpoint: string,
-    private readonly apiKey: string,
-    private readonly mevProtection: boolean = false
-  ) {
-    const parsed = parseHostPort(endpoint, 16888);
-    this.host = parsed.host;
-    this.port = parsed.port;
-  }
-
-  async sendTransaction(
-    _tradeType: TradeType,
-    transaction: Buffer,
-    _waitConfirmation: boolean
-  ): Promise<string> {
-    if (transaction.length > 1232) {
-      throw new TradeError(400, `LunarLander QUIC transaction too large: ${transaction.length} > 1232`);
-    }
-    // Client-cert CN = API key; ALPN lunar-lander-tpu (Rust lunar_lander_quic_client parity).
-    await sendViaQUIC(this.host, this.port, this.host, new Uint8Array(transaction), {
-      alpn: 'lunar-lander-tpu',
-      commonName: this.apiKey,
-      algorithm: 'ecdsa',
-    });
-    return signatureFromSerializedTransaction(transaction);
-  }
-
-  async sendTransactions(
-    tradeType: TradeType,
-    transactions: Buffer[],
-    waitConfirmation: boolean
-  ): Promise<string[]> {
-    for (const tx of transactions) {
-      await this.sendTransaction(tradeType, tx, waitConfirmation);
-    }
-    return transactions.map((tx) => signatureFromSerializedTransaction(tx));
-  }
-
-  getTipAccount(): string {
-    return randomChoice(this.tipAccounts);
-  }
-  getSwqosType(): SwqosType {
-    return SwqosType.LunarLander;
-  }
-  minTipSol(): number {
-    return MIN_TIP_LUNARLANDER;
-  }
 }
 
 // ===== Glaive Client =====
@@ -2764,11 +2444,6 @@ export class ClientFactory {
         return new LightspeedClient(rpcUrl, config.customUrl);
       }
 
-      case SwqosType.NextBlock: {
-        const endpoint = config.customUrl || NEXT_BLOCK_ENDPOINTS[region];
-        return new NextBlockClient(rpcUrl, endpoint, config.apiKey);
-      }
-
       case SwqosType.Soyas: {
         const endpoint = config.customUrl || SOYAS_ENDPOINTS[region];
         return new SoyasClient(rpcUrl, endpoint, config.apiKey);
@@ -2777,28 +2452,6 @@ export class ClientFactory {
       case SwqosType.Speedlanding: {
         const endpoint = config.customUrl || SPEEDLANDING_ENDPOINTS[region];
         return new SpeedlandingClient(rpcUrl, endpoint, config.apiKey);
-      }
-
-      case SwqosType.Solami: {
-        const endpoint = config.customUrl || SOLAMI_ENDPOINTS[region];
-        return new SolamiClient(rpcUrl, endpoint, config.apiKey);
-      }
-
-      case SwqosType.LunarLander: {
-        if (config.transport === SwqosTransport.Grpc) {
-          throw new TradeError(400, 'LunarLander does not support the gRPC transport');
-        }
-        const useQuic = config.transport === undefined || config.transport === SwqosTransport.Quic;
-        if (useQuic) {
-          let endpoint = config.customUrl || LUNARLANDER_QUIC_ENDPOINTS[region];
-          if (config.customUrl && /^https?:\/\//.test(config.customUrl)) {
-            const parsed = hostPortFromHttp(config.customUrl, 16888);
-            endpoint = `${parsed.host}:${parsed.port}`;
-          }
-          return new LunarLanderQuicClient(rpcUrl, endpoint, config.apiKey || '', config.mevProtection ?? false);
-        }
-        const endpoint = config.customUrl || LUNARLANDER_ENDPOINTS[region];
-        return new LunarLanderClient(rpcUrl, endpoint, config.apiKey);
       }
 
       case SwqosType.Glaive: {

@@ -31,6 +31,8 @@ export class BondingCurveAccount {
   initialVirtualQuoteReserves = 0n;
   postCompleteBaseOut = 0n;
   postCompleteQuoteIn = 0n;
+  createdAtSlot = 0n;
+  taxExemptCreator = PublicKey.default;
 
   constructor(fields?: Partial<BondingCurveAccount>) {
     if (fields) Object.assign(this, fields);

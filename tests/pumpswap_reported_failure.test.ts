@@ -1,3 +1,4 @@
+import {rotatePumpFeeRecipient} from '../src/instruction/pumpfun_builder';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { it, expect } from 'vitest';
@@ -64,9 +65,9 @@ it('honors explicit current fee recipients in normal and mayhem pools', () => {
     const args = { ...request(p), fixedOutputAmount: undefined,
       inputMint: buy ? p.quoteMint : p.baseMint, outputMint: buy ? p.baseMint : p.quoteMint };
     const ix = (buy ? ps.buildBuyInstructions : ps.buildSellInstructions)(args)[0]!;
-    expect(ix.keys[9]!.pubkey).toEqual(key(9));
+    expect(ix.keys[9]!.pubkey).toEqual(rotatePumpFeeRecipient(key(9)));
     expect(ix.keys.at(-2)!.pubkey).toEqual(key(24));
-    expect(ix.keys[10]!.pubkey).toEqual(ps.getAssociatedTokenAddress(key(9), p.quoteMint, p.quoteTokenProgram));
+    expect(ix.keys[10]!.pubkey).toEqual(ps.getAssociatedTokenAddress(rotatePumpFeeRecipient(key(9)), p.quoteMint, p.quoteTokenProgram));
     expect(ix.keys.at(-1)!.pubkey).toEqual(ps.getAssociatedTokenAddress(key(24), p.quoteMint, p.quoteTokenProgram));
   }
 });

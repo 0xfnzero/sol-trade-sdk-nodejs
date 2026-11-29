@@ -1,3 +1,4 @@
+import { PumpBlock0Fee } from '../common/pump_block0';
 import {pumpFunBuyExact,pumpFunSellExact} from "../calc/pumpfun_exact";
 import {derivePumpV3Accounts} from "./pump_compact_accounts";
 import {buildPumpBuyV3Instruction, buildPumpBuyExactQuoteInV3Instruction, buildPumpSellV3Instruction} from "./pump_upgrade";
@@ -67,19 +68,19 @@ export const PUMPFUN_GLOBAL_ACCOUNT = new PublicKey(
 
 /** Fee Recipient */
 export const PUMPFUN_FEE_RECIPIENT = new PublicKey(
-  "62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV"
+  "2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp"
 );
 
 /** Known normal fee recipients; the fallback for a bonding curve is the primary recipient. */
 export const PUMPFUN_STANDARD_FEE_RECIPIENTS: PublicKey[] = [
   PUMPFUN_FEE_RECIPIENT,
-  new PublicKey("7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ"),
-  new PublicKey("7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX"),
-  new PublicKey("9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz"),
-  new PublicKey("AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY"),
-  new PublicKey("CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM"),
-  new PublicKey("FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz"),
-  new PublicKey("G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP"),
+  new PublicKey("DrcDxWxLi3i7Yd7cTyCyd44DE7pwS9BvFxSsPx1c7XTv"),
+  new PublicKey("EAN7utdjyxhKVaqA69DRyxW5ffBhnidRZfifmfhwUgPm"),
+  new PublicKey("Fso3Ggq2Um1pQT6Uzq8wDicgRh62vANYZUT8uqJd2fXh"),
+  new PublicKey("BWNNnhN6id5j71h5wfkzmXjnV2fgF9zA61FqGJJjnakw"),
+  new PublicKey("Eh7hTLi6iMbT55jAEYVgtN5QaSb6z9Ytzwxs2LGG5qg4"),
+  new PublicKey("3Mqk6qHEj7r3TFNFYjCP85a5venbp2mefYQTSKVVchBC"),
+  new PublicKey("A3cm36KqisUXVTSRCK6VQ7kvXLene4gsbQedhcd5MujQ"),
 ];
 
 /**
@@ -252,6 +253,7 @@ export function getPumpFunBuybackFeeRecipientRandom(): PublicKey {
 /** Reconcile contradictory parser flags using the pinned bonding-curve fee pools. */
 export function reconcileMayhemModeForTrade(flag: boolean | undefined, recipient: PublicKey): boolean {
   if (flag !== undefined && typeof flag !== "boolean") throw new TypeError("Mayhem flag must be boolean");
+  recipient = rotatePumpFeeRecipient(recipient);
   if (recipient.equals(PublicKey.default)) return flag ?? false;
   const mayhem = PUMPFUN_MAYHEM_FEE_RECIPIENTS.some(k => k.equals(recipient));
   if (flag === undefined) return mayhem;
@@ -260,6 +262,7 @@ export function reconcileMayhemModeForTrade(flag: boolean | undefined, recipient
   return flag;
 }
 export function feeRecipientOkForBondingCurveMode(recipient: PublicKey, mayhem: boolean): boolean {
+  recipient = rotatePumpFeeRecipient(recipient);
   const reserved = PUMPFUN_MAYHEM_FEE_RECIPIENTS.some(k => k.equals(recipient));
   const normal = PUMPFUN_STANDARD_FEE_RECIPIENTS.some(k => k.equals(recipient));
   return mayhem ? reserved || (!normal && !recipient.equals(PublicKey.default)) : normal || (!reserved && !recipient.equals(PublicKey.default));
@@ -272,6 +275,7 @@ export function pumpFunFeeRecipientMeta(
   fromStream: PublicKey | undefined,
   isMayhemMode: boolean
 ): PublicKey {
+  if (fromStream) fromStream = rotatePumpFeeRecipient(fromStream);
   if (fromStream && feeRecipientOkForBondingCurveMode(fromStream, isMayhemMode)) {
     return fromStream;
   }
@@ -283,6 +287,8 @@ export function pumpFunFeeRecipientMeta(
 // ============================================
 
 export interface PumpFunBondingCurve {
+  createdAtSlot?: bigint;
+  taxExemptCreator?: PublicKey;
   complete?: boolean;
   account: PublicKey;
   virtualTokenReserves: bigint;
@@ -295,6 +301,7 @@ export interface PumpFunBondingCurve {
 }
 
 export interface PumpFunParams {
+  block0Fee?: PumpBlock0Fee;
   /** Explicit request version overrides TradeConfig. Low-level omission retains the legacy API. */
   version?: PumpFunVersion;
   quoteTokenProgram?: PublicKey;
@@ -501,17 +508,19 @@ function pushCreateOrWrapUserTokenAccount(
 function getBuyTokenAmountFromSolAmount(
   amount: bigint,
   bondingCurve: PumpFunBondingCurve,
-  creator: PublicKey
+  creator: PublicKey,
+  block0FeeBps = 0n
 ): bigint {
-  return pumpFunBuyExact(bondingCurve.virtualTokenReserves,bondingCurve.virtualSolReserves,bondingCurve.realTokenReserves,amount,PUMPFUN_FEE_BASIS_POINTS+(isUsablePubkey(creator)?PUMPFUN_CREATOR_FEE_BASIS_POINTS:0n));
+  return pumpFunBuyExact(bondingCurve.virtualTokenReserves,bondingCurve.virtualSolReserves,bondingCurve.realTokenReserves,amount,PUMPFUN_FEE_BASIS_POINTS+block0FeeBps+(isUsablePubkey(creator)?PUMPFUN_CREATOR_FEE_BASIS_POINTS:0n));
 }
 
 function getSellSolAmountFromTokenAmount(
   amount: bigint,
   bondingCurve: PumpFunBondingCurve,
-  creator: PublicKey
+  creator: PublicKey,
+  block0FeeBps = 0n
 ): bigint {
-  return pumpFunSellExact(bondingCurve.virtualTokenReserves,bondingCurve.virtualSolReserves,amount,PUMPFUN_FEE_BASIS_POINTS+(isUsablePubkey(creator)?PUMPFUN_CREATOR_FEE_BASIS_POINTS:0n));
+  return pumpFunSellExact(bondingCurve.virtualTokenReserves,bondingCurve.virtualSolReserves,amount,PUMPFUN_FEE_BASIS_POINTS+block0FeeBps+(isUsablePubkey(creator)?PUMPFUN_CREATOR_FEE_BASIS_POINTS:0n));
 }
 
 // ============================================
@@ -622,7 +631,7 @@ export function buildPumpFunBuyInstructions(
 
   const buyTokenAmount = fixedOutputAmount
     ? fixedOutputAmount
-    : getBuyTokenAmountFromSolAmount(inputAmount, bondingCurve, creator);
+    : getBuyTokenAmountFromSolAmount(inputAmount, bondingCurve, creator, applicableBlock0Fee(protocolParams, payerPubkey));
   const maxSolCost = calculateWithSlippageBuy(inputAmount, slippageBasisPoints);
 
   // Build instruction data
@@ -768,7 +777,7 @@ export function buildPumpFunSellInstructions(
   const bondingCurveV2 = getBondingCurveV2Pda(inputMint);
 
   // Build instruction data (sell: token_amount, min_sol_output)
-  const expectedSolOutput = getSellSolAmountFromTokenAmount(inputAmount, bondingCurve, creator);
+  const expectedSolOutput = getSellSolAmountFromTokenAmount(inputAmount, bondingCurve, creator, applicableBlock0Fee(protocolParams, payerPubkey));
   const minSolOutput = fixedOutputAmount
     ? fixedOutputAmount
     : calculateWithSlippageSell(expectedSolOutput, slippageBasisPoints);
@@ -926,7 +935,7 @@ export function buildPumpFunBuyV2Instructions(
 
   const buyTokenAmount = fixedOutputAmount
     ? fixedOutputAmount
-    : getBuyTokenAmountFromSolAmount(inputAmount, bondingCurve, creator);
+    : getBuyTokenAmountFromSolAmount(inputAmount, bondingCurve, creator, applicableBlock0Fee(protocolParams, payerPubkey));
   const maxSolCost = calculateWithSlippageBuy(inputAmount, slippageBasisPoints);
   let data: Buffer;
   let quoteAmountToFund: bigint;
@@ -1108,7 +1117,7 @@ export function buildPumpFunSellV2Instructions(
     );
   }
 
-  const expectedSolOutput = getSellSolAmountFromTokenAmount(inputAmount, bondingCurve, creator);
+  const expectedSolOutput = getSellSolAmountFromTokenAmount(inputAmount, bondingCurve, creator, applicableBlock0Fee(protocolParams, payerPubkey));
   const minSolOutput = fixedOutputAmount
     ? fixedOutputAmount
     : calculateWithSlippageSell(expectedSolOutput, slippageBasisPoints);
@@ -1191,7 +1200,7 @@ export function buildPumpFunV3Instructions(params: PumpFunBuildBuyParams | PumpF
   let fixedOutput = params.fixedOutputAmount;
   if (buy && (params as PumpFunBuildBuyParams).useExactSolAmount === false && fixedOutput === undefined) {
     if (!native) throw Error("Token-quoted V3 maximum-input buys require an explicit fixed output");
-    fixedOutput = getBuyTokenAmountFromSolAmount(amount, curve, creator);
+    fixedOutput = getBuyTokenAmountFromSolAmount(amount, curve, creator, applicableBlock0Fee(p, payer));
     if (fixedOutput >= curve.realTokenReserves) throw Error("Graduating V3 buy requires an explicit output limit");
     amount = calculateWithSlippageBuy(amount, slippage);
     if (amount >= 1n << 64n) throw Error("PumpFun V3 maximum input exceeds u64");
@@ -1199,8 +1208,8 @@ export function buildPumpFunV3Instructions(params: PumpFunBuildBuyParams | PumpF
   const exactOut = buy && fixedOutput !== undefined;
   let minimum = fixedOutput ?? p.minimumOutputAmount;
   if (minimum === undefined) {
-    const estimated = buy ? getBuyTokenAmountFromSolAmount(amount, curve, creator)
-      : getSellSolAmountFromTokenAmount(amount, curve, creator);
+    const estimated = buy ? getBuyTokenAmountFromSolAmount(amount, curve, creator, applicableBlock0Fee(p, payer))
+      : getSellSolAmountFromTokenAmount(amount, curve, creator, applicableBlock0Fee(p, payer));
     if (buy && estimated >= curve.realTokenReserves) throw Error("Graduating V3 buy requires an explicit minimum output");
     minimum = calculateWithSlippageSell(estimated, slippage);
   }
@@ -1297,4 +1306,15 @@ export function getBuyPrice(
   const s = virtualTokenReserves - r;
   
   return s < realTokenReserves ? s : realTokenReserves;
+}
+
+function applicableBlock0Fee(p: PumpFunParams, user: PublicKey): bigint {
+  return p.block0Fee?.effectiveBps(p.bondingCurve.createdAtSlot ?? 0n,
+    p.bondingCurve.taxExemptCreator ?? PublicKey.default, user) ?? 0n;
+}
+
+const RETIRED_FEE_RECIPIENTS = [new PublicKey("62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV"),new PublicKey("7VtfL8fvgNfhz17qKRMjzQEXgbdpnHHHQRh54R9jP2RJ"),new PublicKey("7hTckgnGnLQR6sdH7YkqFTAA7VwTfYFaZ6EhEsU3saCX"),new PublicKey("9rPYyANsfQZw3DnDmKE3YCQF5E8oD89UXoHn9JFEhJUz"),new PublicKey("AVmoTthdrX6tKt4nDjco2D775W2YK3sDhxPcMmzUAmTY"),new PublicKey("CebN5WGQ4jvEPvsVU4EoHEpgzq1VV7AbicfhtW4xC9iM"),new PublicKey("FWsW1xNtWscwNmKv6wVsU1iTzRN6wmmk3MjxRP5tT7hz"),new PublicKey("G5UZAVbAf46s7cKWoyKu8kYTip9DGTpbLZ2qa9Aq69dP")];
+export function rotatePumpFeeRecipient(key: PublicKey): PublicKey {
+ const index = RETIRED_FEE_RECIPIENTS.findIndex(k => k.equals(key));
+ return index < 0 ? key : PUMPFUN_STANDARD_FEE_RECIPIENTS[index]!;
 }

@@ -15,7 +15,6 @@ import {
   AstralaneClient as SenderAstralaneClient,
   BlockRazorClient as SenderBlockRazorClient,
   ClientFactory as SenderClientFactory,
-  SolamiClient as SenderSolamiClient,
   SpeedlandingClient as SenderSpeedlandingClient,
   SPEEDLANDING_ENDPOINTS,
 } from './clients';
@@ -27,7 +26,6 @@ import {
  */
 export enum SwqosType {
   Jito = 'Jito',
-  NextBlock = 'NextBlock',
   ZeroSlot = 'ZeroSlot',
   Temporal = 'Temporal',
   Bloxroute = 'Bloxroute',
@@ -40,8 +38,6 @@ export enum SwqosType {
   Soyas = 'Soyas',
   Speedlanding = 'Speedlanding',
   Helius = 'Helius',
-  Solami = 'Solami',
-  LunarLander = 'LunarLander',
   Glaive = 'Glaive',
   /** Legacy extended RPC class, not part of Rust v5.0.2 SWQOS parity. */
   Triton = 'Triton',
@@ -592,60 +588,6 @@ export class ZeroSlotClient extends SwqosClient {
 }
 
 /**
- * NextBlock SWQOS client - Next block inclusion guarantee
- */
-export class NextBlockClient extends SwqosClient {
-  private apiUrl: string;
-
-  constructor(config: SwqosConfig) {
-    super(config);
-    this.apiUrl = config.url || 'https://api.nextblock.io';
-  }
-
-  async submitTransaction(transaction: Buffer, tip = 0): Promise<TransactionResult> {
-    await this.rateLimitCheck();
-    const startTime = Date.now();
-
-    try {
-      const encoded = transaction.toString('base64');
-      const payload = { transaction: encoded, tip };
-
-      const headers: Record<string, string> = {};
-      if (this.config.apiKey) {
-        headers['Authorization'] = `Bearer ${this.config.apiKey}`;
-      }
-
-      const result = (await this.post(`${this.apiUrl}/api/v1/submit`, payload, headers)) as any;
-
-      const latencyMs = Date.now() - startTime;
-      this.updateStats(true, latencyMs);
-
-      return {
-        success: true,
-        signature: result.signature,
-        provider: 'NextBlock',
-        latencyMs,
-      };
-    } catch (error) {
-      const latencyMs = Date.now() - startTime;
-      const errorMsg = error instanceof Error ? error.message : String(error);
-      this.updateStats(false, latencyMs, errorMsg);
-
-      return {
-        success: false,
-        provider: 'NextBlock',
-        latencyMs,
-        error: errorMsg,
-      };
-    }
-  }
-
-  getProviderType(): SwqosType {
-    return SwqosType.NextBlock;
-  }
-}
-
-/**
  * Temporal SWQOS client - Time-based execution
  */
 export class TemporalClient extends SwqosClient {
@@ -1083,35 +1025,6 @@ export class SpeedlandingClient extends SwqosClient {
 }
 
 /**
- * Solami SWQOS client - Rust v5.0.2 parity provider
- */
-export class SolamiClient extends SwqosClient {
-  private endpoint: string;
-
-  constructor(config: SwqosConfig) {
-    super(config);
-    this.endpoint = config.url || 'beam.solami.dev:11000';
-  }
-
-  async submitTransaction(transaction: Buffer, _tip = 0): Promise<TransactionResult> {
-    await this.rateLimitCheck();
-    const startTime = Date.now();
-    const client = new SenderSolamiClient('', this.endpoint, this.config.apiKey);
-    return submitViaSenderClient(
-      'Solami',
-      startTime,
-      transaction,
-      () => client.sendTransaction(TradeType.Buy, transaction, false),
-      this.updateStats.bind(this),
-    );
-  }
-
-  getProviderType(): SwqosType {
-    return SwqosType.Solami;
-  }
-}
-
-/**
  * Helius SWQOS client - Enhanced RPC
  */
 export class HeliusClient extends SwqosClient {
@@ -1535,8 +1448,6 @@ export class SwqosClientFactory {
     [SwqosType.Soyas]: SenderBackedProviderClient,
     [SwqosType.Speedlanding]: SpeedlandingClient,
     [SwqosType.Helius]: SenderBackedProviderClient,
-    [SwqosType.Solami]: SolamiClient,
-    [SwqosType.LunarLander]: SenderBackedProviderClient,
     [SwqosType.Glaive]: SenderBackedProviderClient,
     [SwqosType.Default]: DefaultClient as any,
   };

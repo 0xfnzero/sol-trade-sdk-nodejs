@@ -76,8 +76,8 @@ describe('explicit cold PumpFun loader validates identity',()=>{
   const mintData=Buffer.alloc(82);mintData[45]=1;
   const {PUMPFUN_PROGRAM,TOKEN_PROGRAM}=await import('../constants');
   const {PUMPFUN_GLOBAL_ACCOUNT,getPumpFunFeeSharingConfigPda}=await import('../instruction/pumpfun_builder');
-  const global=Buffer.alloc(73);Buffer.from([167,232,232,177,200,108,114,127]).copy(global);mint.toBuffer().copy(global,41);
-  const connection={getAccountInfo:async(key:PublicKey)=>key.equals(getPumpFunFeeSharingConfigPda(mint))?null:key.equals(PUMPFUN_GLOBAL_ACCOUNT)?{owner:PUMPFUN_PROGRAM,data:global}:key.equals(mint)?{owner:TOKEN_PROGRAM,data:mintData}:{owner:PUMPFUN_PROGRAM,data:account}};
+  const global=Buffer.alloc(1104);Buffer.from([167,232,232,177,200,108,114,127]).copy(global);mint.toBuffer().copy(global,41);
+  const connection={getAccountInfoAndContext:async()=>({context:{slot:100},value:{owner:PUMPFUN_PROGRAM,data:global}}),getAccountInfo:async(key:PublicKey)=>key.equals(getPumpFunFeeSharingConfigPda(mint))?null:key.equals(PUMPFUN_GLOBAL_ACCOUNT)?{owner:PUMPFUN_PROGRAM,data:global}:key.equals(mint)?{owner:TOKEN_PROGRAM,data:mintData}:{owner:PUMPFUN_PROGRAM,data:account}};
   const p=await PumpFunParams.fromMintByRpc(connection as any,mint);
   expect(p.quoteMint?.toBuffer().toString('hex')).toBe(fixture.layout.quote_hex);
   expect(p.bondingCurve.virtualTokenReserves).toBe((1n<<64n)-1n);
@@ -88,7 +88,7 @@ describe('explicit cold PumpFun loader validates identity',()=>{
   const account=Buffer.from(fixture.layout.account_hex,'hex'),mint=PublicKey.unique();
   const mintData=Buffer.alloc(82);mintData[45]=failure==='uninitialized-mint'?0:1;
   const {PUMPFUN_PROGRAM,TOKEN_PROGRAM}=await import('../constants');
-  const connection={getAccountInfo:async(key:PublicKey)=>key.equals(mint)?failure==='missing-mint'?null:{owner:failure==='mint-owner'?PublicKey.default:TOKEN_PROGRAM,data:mintData}:{owner:failure==='curve-owner'?PublicKey.default:PUMPFUN_PROGRAM,data:account}};
+  const connection={getAccountInfoAndContext:async()=>({context:{slot:100},value:{owner:PUMPFUN_PROGRAM,data:global}}),getAccountInfo:async(key:PublicKey)=>key.equals(mint)?failure==='missing-mint'?null:{owner:failure==='mint-owner'?PublicKey.default:TOKEN_PROGRAM,data:mintData}:{owner:failure==='curve-owner'?PublicKey.default:PUMPFUN_PROGRAM,data:account}};
   await expect(PumpFunParams.fromMintByRpc(connection as any,mint)).rejects.toThrow();
  });
  it('uses active sharing vault and Global recipient in the cold loader',async()=>{
@@ -96,10 +96,10 @@ describe('explicit cold PumpFun loader validates identity',()=>{
   const mintData=Buffer.alloc(82);mintData[45]=1;
   const {PUMPFUN_PROGRAM,TOKEN_PROGRAM}=await import('../constants');
   const {PUMPFUN_GLOBAL_ACCOUNT,PUMPFUN_FEE_PROGRAM,getPumpFunFeeSharingConfigPda,getCreatorVaultPda}=await import('../instruction/pumpfun_builder');
-  const global=Buffer.alloc(73);Buffer.from([167,232,232,177,200,108,114,127]).copy(global);mint.toBuffer().copy(global,41);
+  const global=Buffer.alloc(1104);Buffer.from([167,232,232,177,200,108,114,127]).copy(global);mint.toBuffer().copy(global,41);
   const sharing=Buffer.alloc(43);Buffer.from([216,74,9,0,56,140,93,75]).copy(sharing);sharing[10]=1;mint.toBuffer().copy(sharing,11);
   const config=getPumpFunFeeSharingConfigPda(mint);
-  const connection={getAccountInfo:async(key:PublicKey)=>key.equals(config)?{owner:PUMPFUN_FEE_PROGRAM,data:sharing}:key.equals(PUMPFUN_GLOBAL_ACCOUNT)?{owner:PUMPFUN_PROGRAM,data:global}:key.equals(mint)?{owner:TOKEN_PROGRAM,data:mintData}:{owner:PUMPFUN_PROGRAM,data:account}};
+  const connection={getAccountInfoAndContext:async()=>({context:{slot:100},value:{owner:PUMPFUN_PROGRAM,data:global}}),getAccountInfo:async(key:PublicKey)=>key.equals(config)?{owner:PUMPFUN_FEE_PROGRAM,data:sharing}:key.equals(PUMPFUN_GLOBAL_ACCOUNT)?{owner:PUMPFUN_PROGRAM,data:global}:key.equals(mint)?{owner:TOKEN_PROGRAM,data:mintData}:{owner:PUMPFUN_PROGRAM,data:account}};
   const p=await PumpFunParams.fromMintByRpc(connection as any,mint);
   expect(p.feeRecipient).toEqual(mint);
   expect(p.creatorVault).toEqual(getCreatorVaultPda(config));
@@ -113,7 +113,7 @@ describe('explicit cold PumpFun loader validates identity',()=>{
   const {PUMPFUN_GLOBAL_ACCOUNT,getPumpFunFeeSharingConfigPda}=await import('../instruction/pumpfun_builder');
   const global=Buffer.alloc(failure==='short'?72:73);Buffer.from([167,232,232,177,200,108,114,127]).copy(global);
   if(failure==='discriminator')global[0]^=1;
-  const connection={getAccountInfo:async(key:PublicKey)=>key.equals(getPumpFunFeeSharingConfigPda(mint))?null:key.equals(PUMPFUN_GLOBAL_ACCOUNT)?failure==='missing'?null:{owner:failure==='owner'?PublicKey.default:PUMPFUN_PROGRAM,data:global}:key.equals(mint)?{owner:TOKEN_PROGRAM,data:mintData}:{owner:PUMPFUN_PROGRAM,data:account}};
+  const connection={getAccountInfoAndContext:async()=>({context:{slot:100},value:failure==='missing'?null:{owner:failure==='owner'?PublicKey.default:PUMPFUN_PROGRAM,data:global}}),getAccountInfo:async(key:PublicKey)=>key.equals(getPumpFunFeeSharingConfigPda(mint))?null:key.equals(PUMPFUN_GLOBAL_ACCOUNT)?failure==='missing'?null:{owner:failure==='owner'?PublicKey.default:PUMPFUN_PROGRAM,data:global}:key.equals(mint)?{owner:TOKEN_PROGRAM,data:mintData}:{owner:PUMPFUN_PROGRAM,data:account}};
   await expect(PumpFunParams.fromMintByRpc(connection as any,mint)).rejects.toThrow();
  });
 });

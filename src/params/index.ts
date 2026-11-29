@@ -1,3 +1,4 @@
+import { PumpBlock0Fee } from '../common/pump_block0';
 /**
  * DEX parameters — RPC loaders aligned with Rust `src/trading/core/params.rs`
  */
@@ -82,6 +83,8 @@ export interface BondingCurveAccount {
   initialVirtualQuoteReserves?: bigint;
   postCompleteBaseOut?: bigint;
   postCompleteQuoteIn?: bigint;
+  createdAtSlot?: bigint;
+  taxExemptCreator?: PublicKey;
   discriminator: number;
   account: PublicKey;
   virtualTokenReserves: bigint;
@@ -100,6 +103,7 @@ export function decodePumpFunBondingCurveData(
   data: Buffer,
   bondingCurveAddr: PublicKey
 ): BondingCurveAccount {
+  if (data.length > 166 && data.length < 206) throw new Error("Truncated block0 curve state");
   const discriminator = Buffer.from([23, 183, 248, 55, 96, 216, 172, 96]);
   if (data.length < 83 || (data.length > 83 && data.length < 115) || !data.subarray(0, 8).equals(discriminator)) {
     throw new Error('Invalid PumpFun bonding curve account layout');
@@ -136,6 +140,8 @@ export function decodePumpFunBondingCurveData(
     initialVirtualQuoteReserves: data.length>=150 ? data.readBigUInt64LE(142) : 0n,
     postCompleteBaseOut: data.length>=158 ? data.readBigUInt64LE(150) : 0n,
     postCompleteQuoteIn: data.length>=166 ? data.readBigUInt64LE(158) : 0n,
+    createdAtSlot: data.length >= 206 ? data.readBigUInt64LE(166) : 0n,
+    taxExemptCreator: data.length >= 206 ? new PublicKey(data.subarray(174,206)) : PublicKey.default,
 
     discriminator: 0,
     account: bondingCurveAddr,
@@ -153,6 +159,8 @@ export function decodePumpFunBondingCurveData(
 }
 
 export class PumpFunParams {
+  block0Fee?: PumpBlock0Fee;
+  withBlock0Fee(fee: PumpBlock0Fee): this { this.block0Fee = fee; return this; }
   constructor(
     public bondingCurve: BondingCurveAccount,
     public associatedBondingCurve: PublicKey,
@@ -258,10 +266,11 @@ export class PumpFunParams {
       mint,
       tokenProgram
     );
-    const [global,sharing] = await Promise.all([
-      connection.getAccountInfo(PUMPFUN_GLOBAL_ACCOUNT),
+    const [globalResponse,sharing] = await Promise.all([
+      connection.getAccountInfoAndContext(PUMPFUN_GLOBAL_ACCOUNT),
       connection.getAccountInfo(getPumpFunFeeSharingConfigPda(mint)),
     ]);
+    const global = globalResponse.value;
     if (!global || !global.owner.equals(PUMPFUN_PROGRAM)) throw new Error('Invalid or missing PumpFun Global account');
     const feeRecipient = decodePumpFunGlobalFeeRecipient(global.data);
     // Explicit cold lookup can prove absence. Cached preparation cannot.
@@ -281,7 +290,7 @@ export class PumpFunParams {
       bondingCurve.quoteMint,
       undefined,
       feeSharingCreatorVaultIfActive
-    );
+    ).withBlock0Fee(PumpBlock0Fee.fromGlobalAccountData(global.data, BigInt(globalResponse.context.slot)));
   }
 
   withQuoteMint(mint: PublicKey): PumpFunParams {

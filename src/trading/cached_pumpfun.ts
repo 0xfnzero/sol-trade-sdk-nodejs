@@ -1,4 +1,5 @@
 /** Current PumpFun fee schedules and exact-in quotes from frozen accounts. No RPC. */
+import {PumpBlock0Fee} from '../common/pump_block0';
 import {PublicKey} from '@solana/web3.js';
 import {PumpFunVersion, buildPumpFunV3Instructions,buildPumpFunBuyInstructions,buildPumpFunSellInstructions} from '../instruction/pumpfun_builder';
 import {decodePumpFunBondingCurveData} from '../params';
@@ -65,12 +66,14 @@ export function cachedPumpFun(snapshot:AccountCacheSnapshot,hint:PoolTradeHint,c
  const buyFees=decodePumpFunCurrentFees(fee,quote,cap(supply),override);
  const sellFees=decodePumpFunCurrentFees(fee,quote,cap(curve.isMayhemMode?supply:1_000_000_000_000_000n),override);
  snapshot.assertUsable();
- return {curve,mint,quote,buyFees,sellFees,tokenProgram:mints[0]!.owner,quoteTokenProgram:mints[1]!.owner};
+ return {curve,mint,quote,buyFees,sellFees,block0Fee:global.length>=1096?PumpBlock0Fee.fromGlobalAccountData(global,context.slot):new PumpBlock0Fee(0n,context.slot),tokenProgram:mints[0]!.owner,quoteTokenProgram:mints[1]!.owner};
 }
-export type CachedPumpFunState=ReturnType<typeof cachedPumpFun>;
-export function quoteCachedPumpFunExactIn(state:CachedPumpFunState,amount:bigint,buy:boolean,slippageBps=0) {
+export type CachedPumpFunState=Omit<ReturnType<typeof cachedPumpFun>,"block0Fee"> & {block0Fee?:PumpBlock0Fee};
+export function quoteCachedPumpFunExactIn(state:CachedPumpFunState,amount:bigint,buy:boolean,slippageBps=0,payer?:PublicKey) {
  checked(amount);if(!amount||typeof buy!=='boolean'||!Number.isInteger(slippageBps)||slippageBps<0||slippageBps>9999)throw Error('Invalid PumpFun exact-in request');
- const c=state.curve,f=buy?state.buyFees:state.sellFees,creator=c.creator.equals(PublicKey.default)?0n:f.creatorFeeBps;
+ const c=state.curve,f={...(buy?state.buyFees:state.sellFees)},creator=c.creator.equals(PublicKey.default)?0n:f.creatorFeeBps;
+ const block0=state.block0Fee?.effectiveBps(c.createdAtSlot??0n,c.taxExemptCreator??PublicKey.default,payer??PublicKey.default)??0n;
+ f.protocolFeeBps+=block0;
  for(const value of [c.virtualTokenReserves,c.virtualSolReserves,c.realTokenReserves,f.protocolFeeBps,f.creatorFeeBps])checked(value);
  if(c.complete||!c.virtualTokenReserves||!c.virtualSolReserves||f.protocolFeeBps+f.creatorFeeBps>10000n)throw Error('Invalid PumpFun quote state');
  let estimated:bigint;
@@ -90,7 +93,7 @@ export function prepareCachedPumpFunRouteLeg(snapshot:AccountCacheSnapshot,hint:
  if(payer.equals(PublicKey.default))throw Error('Missing PumpFun payer');
  const state=cachedPumpFun(snapshot,hint,context);
  if(state.quote.equals(WSOL)&&!allowNative)throw Error('PumpFun native quote requires cached trade settlement');
- const buy=hint.inputMint.equals(state.quote),quote=quoteCachedPumpFunExactIn(state,amount,buy,slippageBps);
+ const buy=hint.inputMint.equals(state.quote),quote=quoteCachedPumpFunExactIn(state,amount,buy,slippageBps,payer);
  if(state.mint.toBase58().endsWith('pump')&&!state.tokenProgram.equals(TOKEN_2022_PROGRAM_ID))throw Error('PumpFun mint suffix and token program mismatch');
  const raw=Buffer.from(snapshot.get(hint.pool,context,PUMPFUN_PROGRAM_ID).data);
  if(raw.length>=125&&raw[124]!==0){const holder=PublicKey.findProgramAddressSync([Buffer.from('holder-rewards'),state.mint.toBuffer()],PUMPFUN_PROGRAM_ID)[0];if(raw[124]!==1 || !holder.equals(state.curve.creator))throw Error('Invalid PumpFun holder-reward creator');}

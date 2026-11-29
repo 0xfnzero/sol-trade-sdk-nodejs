@@ -1,3 +1,4 @@
+import {rotatePumpFeeRecipient} from '../src/instruction/pumpfun_builder';
 /** Local execution of the SDK's TTWO transactions against pinned deployed programs. */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -204,6 +205,11 @@ function prepare(bundle: Bundle, buy: boolean) {
   const cached = trade.preview.swapInstructions[0]!;
   assert.equal(direct.length, 1);
   assert.deepEqual(direct[0]!.data, cached.data);
+  // This pinned SBF bank predates the recipient rotation. Verify today's mapping,
+  // then use the historical fee accounts only for execution against that bank.
+  assert.deepEqual(direct[0]!.keys[9]!.pubkey, rotatePumpFeeRecipient(cached.keys[9]!.pubkey));
+  direct[0]!.keys[9] = cached.keys[9]!;
+  direct[0]!.keys[10] = cached.keys[10]!;
   assert.deepEqual(direct[0]!.keys, cached.keys);
   return { snapshot, context, hint, state, trade, request, direct };
 }

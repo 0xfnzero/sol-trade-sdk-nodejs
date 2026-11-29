@@ -65,12 +65,9 @@ import {
   encodeTemporalBatch,
   FallbackSwqosClient,
   MIN_TIP_DEFAULT,
-  MIN_TIP_SOLAMI,
-  MIN_TIP_LUNARLANDER,
   MIN_TIP_GLAIVE,
   NODE1_ENDPOINTS,
   SOYAS_ENDPOINTS,
-  SolamiClient as SenderSolamiClient,
   SPEEDLANDING_ENDPOINTS,
   STELLIUM_ENDPOINTS,
   TemporalClient as SenderTemporalClient,
@@ -80,7 +77,6 @@ import {
 import {
   AstralaneClient as ProviderAstralaneClient,
   BlockRazorClient as ProviderBlockRazorClient,
-  SolamiClient as ProviderSolamiClient,
   SwqosClientFactory,
   SwqosType as ProviderSwqosType,
 } from '../swqos/providers';
@@ -544,51 +540,7 @@ describe('Simple trade params', () => {
   });
 });
 
-describe('Solami SWQOS parity', () => {
-  it('sender factory creates Solami client with Rust v5.0.2 defaults', () => {
-    const client = SenderClientFactory.createClient(
-      { type: SwqosType.Solami, region: SwqosRegion.Tokyo },
-      'https://rpc.example'
-    );
-
-    expect(client).toBeInstanceOf(SenderSolamiClient);
-    expect(client.getSwqosType()).toBe(SwqosType.Solami);
-    expect(client.minTipSol()).toBe(MIN_TIP_SOLAMI);
-  });
-
-  it('sender Solami requires Rust-style api token for client certificate auth', async () => {
-    const client = SenderClientFactory.createClient(
-      { type: SwqosType.Solami, region: SwqosRegion.Tokyo },
-      'https://rpc.example'
-    );
-
-    await expect(
-      client.sendTransaction(TradeType.Buy, Buffer.from([1, ...new Array(64).fill(0)]), false)
-    ).rejects.toThrow(/Solami api token is required/);
-  });
-
-  it('provider factory exposes Solami provider', () => {
-    expect(SwqosClientFactory.getSupportedTypes()).toContain(ProviderSwqosType.Solami);
-    expect(SwqosClientFactory.getSupportedTypes()).not.toContain(ProviderSwqosType.Triton);
-    expect(SwqosClientFactory.getSupportedTypes()).not.toContain(ProviderSwqosType.QuickNode);
-    expect(SwqosClientFactory.getSupportedTypes()).not.toContain(ProviderSwqosType.Syndica);
-    expect(SwqosClientFactory.getSupportedTypes()).not.toContain(ProviderSwqosType.Figment);
-    expect(SwqosClientFactory.getSupportedTypes()).not.toContain(ProviderSwqosType.Alchemy);
-    const provider = SwqosClientFactory.createClient({
-      swqosType: ProviderSwqosType.Solami,
-    });
-    expect(provider).toBeInstanceOf(ProviderSolamiClient);
-    expect(provider.getProviderType()).toBe(ProviderSwqosType.Solami);
-  });
-
-  it('provider Solami path does not claim unsupported HTTP live submit', async () => {
-    const provider = SwqosClientFactory.createClient({
-      swqosType: ProviderSwqosType.Solami,
-    });
-    const result = await provider.submitTransaction(Buffer.from([1, ...new Array(64).fill(0)]));
-    expect(result.success).toBe(false);
-    expect(result.error).toContain('Solami api token is required');
-  });
+describe('SWQOS provider parity', () => {
 
   it('provider BlockRazor delegates to Rust-parity sender request shape', async () => {
     const signature = 'yfK1R3WTSB1111111111111111111111111111111111111111111111111111';
@@ -694,19 +646,6 @@ describe('Solami SWQOS parity', () => {
       )
     ).toThrow(/Unsupported SWQOS type/);
   });
-
-  it('rejects NextBlock because Rust v5.0.2 blacklists it by default', () => {
-    const cfg = createTradeConfig('https://x', [
-      { type: SwqosType.NextBlock, region: SwqosRegion.Frankfurt, apiKey: 'token' },
-    ]);
-    expect(cfg.swqosConfigs.map((c) => c.type)).toEqual([SwqosType.Default]);
-    expect(() =>
-      SenderClientFactory.createClient(
-        { type: SwqosType.NextBlock, region: SwqosRegion.Frankfurt, apiKey: 'token' },
-        'https://rpc.example'
-      )
-    ).toThrow(/blacklisted/);
-  });
 });
 
 describe('SWQOS endpoint parity', () => {
@@ -724,26 +663,8 @@ describe('SWQOS endpoint parity', () => {
   });
 });
 
-describe('Glaive and LunarLander SWQOS parity', () => {
+describe('Glaive SWQOS parity', () => {
   const testUuid = '00112233-4455-4677-8899-aabbccddeeff';
-
-  it('defaults LunarLander and Glaive to QUIC clients', () => {
-    const lunar = SenderClientFactory.createClient(
-      { type: SwqosType.LunarLander, region: SwqosRegion.Frankfurt, apiKey: 'key' },
-      'https://rpc.example'
-    );
-    expect(lunar.getSwqosType()).toBe(SwqosType.LunarLander);
-    expect(lunar.minTipSol()).toBe(MIN_TIP_LUNARLANDER);
-    expect(lunar.constructor.name).toBe('LunarLanderQuicClient');
-
-    const glaive = SenderClientFactory.createClient(
-      { type: SwqosType.Glaive, region: SwqosRegion.Frankfurt, apiKey: testUuid },
-      'https://rpc.example'
-    );
-    expect(glaive.getSwqosType()).toBe(SwqosType.Glaive);
-    expect(glaive.minTipSol()).toBe(MIN_TIP_GLAIVE);
-    expect(glaive.constructor.name).toBe('GlaiveQuicClient');
-  });
 
   it('builds Glaive binary URL with official query names', () => {
     const url = buildGlaiveBinaryUrl('http://fra.glaive.trade', testUuid, true);
@@ -764,11 +685,6 @@ describe('Glaive and LunarLander SWQOS parity', () => {
         'https://rpc.example'
       )
     ).toThrow(/gRPC/);
-  });
-
-  it('exposes providers for LunarLander and Glaive', () => {
-    expect(SwqosClientFactory.getSupportedTypes()).toContain(ProviderSwqosType.LunarLander);
-    expect(SwqosClientFactory.getSupportedTypes()).toContain(ProviderSwqosType.Glaive);
   });
 });
 

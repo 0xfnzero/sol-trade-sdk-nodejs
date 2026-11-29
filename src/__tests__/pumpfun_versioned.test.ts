@@ -71,3 +71,24 @@ it('V3 native maximum-input sizing preserves the output target and rejects direc
  expect(()=>buildPumpFunBuyInstructions({...request,inputMint:wsol})).toThrow(/wallet SOL/);
  expect(()=>buildPumpFunSellInstructions({payer,inputMint:mint,outputMint:wsol,inputAmount:10000n,protocolParams:p})).toThrow(/wallet SOL/);
 });
+
+import {PumpBlock0Fee} from '../common/pump_block0';
+import {decodePumpFunBondingCurveData} from '../params';
+it('block0 applies to all native versions and exempts only the immutable creator',()=>{
+ const mint=PublicKey.unique(),payer=PublicKey.unique(),creator=PublicKey.unique();
+ const data=Buffer.alloc(206);Buffer.from([23,183,248,55,96,216,172,96]).copy(data);data.writeBigUInt64LE(100n,166);creator.toBuffer().copy(data,174);
+ const curve=decodePumpFunBondingCurveData(data,getBondingCurvePda(mint));
+ expect(curve.createdAtSlot).toBe(100n);expect(curve.taxExemptCreator).toEqual(creator);
+ expect(()=>decodePumpFunBondingCurveData(data.subarray(0,205),getBondingCurvePda(mint))).toThrow();
+ const global=Buffer.alloc(1104);Buffer.from([167,232,232,177,200,108,114,127]).copy(global);global.writeBigUInt64LE(500n,1096);
+ const fee=PumpBlock0Fee.fromGlobalAccountData(global,100n);
+ expect(fee.effectiveBps(100n,creator,creator)).toBe(0n);expect(new PumpBlock0Fee(500n,101n).effectiveBps(100n,creator,payer)).toBe(0n);
+ for(const version of [PumpFunVersion.Legacy,PumpFunVersion.V2,PumpFunVersion.V3]){
+  const p:PumpFunParams={version,bondingCurve:{...curve,virtualTokenReserves:1000000000000n,virtualSolReserves:30000000000n,realTokenReserves:800000000000n,isMayhemMode:false,isCashbackCoin:false,creator:payer},creatorVault:creator,tokenProgram:TOKEN_2022_PROGRAM_ID};
+  for(const buy of [true,false]){
+   const build=(protocolParams:PumpFunParams)=> (buy?buildPumpFunBuyInstructions({payer,outputMint:mint,inputAmount:1000000n,protocolParams,createOutputMintAta:false}):buildPumpFunSellInstructions({payer,inputMint:mint,inputAmount:1000000n,protocolParams}))[0]!.data.readBigUInt64LE(16);
+   const base=build(p);expect(build({...p,block0Fee:fee})).toBeLessThan(base);
+   expect(build({...p,block0Fee:fee,bondingCurve:{...p.bondingCurve,taxExemptCreator:payer}})).toBe(base);
+  }
+ }
+});

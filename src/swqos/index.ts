@@ -23,8 +23,7 @@ export type {
 export type { SwqosConfig as ProvidersSwqosConfig } from './providers';
 
 // Re-export provider classes with "Provider" suffix to avoid conflicts with clients.ts.
-// Factory-supported Rust v5.0.2 trading providers are exposed through
-// SwqosClientFactory.getSupportedTypes(). NextBlock is still Rust-blacklisted;
+// Supported trading providers are listed by SwqosClientFactory.getSupportedTypes().
 // Triton/QuickNode/Syndica/Figment/Alchemy remain source-compatible legacy
 // classes and are not Rust-parity trading providers.
 export {
@@ -34,7 +33,6 @@ export {
   JitoClient as JitoProvider,
   BloxrouteClient as BloxrouteProvider,
   ZeroSlotClient as ZeroSlotProvider,
-  NextBlockClient as NextBlockProvider,
   TemporalClient as TemporalProvider,
   Node1Client as Node1Provider,
   FlashBlockClient as FlashBlockProvider,

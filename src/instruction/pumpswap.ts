@@ -1,3 +1,4 @@
+import { rotatePumpFeeRecipient } from './pumpfun_builder';
 /**
  * PumpSwap instruction builder - Production-grade implementation
  * 100% port from Rust sol-trade-sdk
@@ -33,7 +34,7 @@ export const PUMPSWAP_PUMP_PROGRAM_ID = new PublicKey('6EF8rrecthR5Dkzon8Nwu78hR
 export const PUMPSWAP_FEE_PROGRAM = new PublicKey('pfeeUxB6jkeY1Hxd7CsFCAjcbHA9rWtchMGdZ6VojVZ');
 
 // Accounts
-export const PUMPSWAP_FEE_RECIPIENT = new PublicKey('62qc2CNXwrYqQScmEdiZFFAnJR262PxWEuNQtxfafNgV');
+export const PUMPSWAP_FEE_RECIPIENT = new PublicKey('2aSWZ3QXsNLVVBr1UB1HxSw7sqMRR2pv2qa5ohsTi5Gp');
 export const PUMPSWAP_GLOBAL_ACCOUNT = new PublicKey('ADyA8hdefvWN2dbGGWFotbzWxrAvLW83WG6QCVXvJKqw');
 export const PUMPSWAP_EVENT_AUTHORITY = new PublicKey('GS4CU59F31iL7aR2Q8zVS8DRrcRnXX1yjQ66TqNVQnaR');
 export const PUMPSWAP_GLOBAL_VOLUME_ACCUMULATOR = new PublicKey('C2aFPdENg4A2HQsmrd5rTw5TaYBX5Ku887cWjbFKtZpw');
@@ -551,7 +552,7 @@ export function buildBuyInstructions(params: BuildBuyParams): TransactionInstruc
   const userQuoteTokenAccount = getAssociatedTokenAddress(payer, quoteMint, quoteTokenProgram);
 
   // Determine fee recipient
-  const feeRecipient = protocolParams.protocolFeeRecipientOverride ?? (isMayhemMode ? getMayhemFeeRecipientRandom() : getPumpSwapProtocolFeeRecipientRandom());
+  const feeRecipient = (protocolParams.protocolFeeRecipientOverride ? rotatePumpFeeRecipient(protocolParams.protocolFeeRecipientOverride) : undefined) ?? (isMayhemMode ? getMayhemFeeRecipientRandom() : getPumpSwapProtocolFeeRecipientRandom());
   const feeRecipientAta = getFeeRecipientAta(feeRecipient, quoteMint, quoteTokenProgram);
 
   // Build instructions
@@ -760,7 +761,7 @@ export function buildSellInstructions(params: BuildSellParams): TransactionInstr
   const userQuoteTokenAccount = getAssociatedTokenAddress(payer, quoteMint, quoteTokenProgram);
 
   // Determine fee recipient
-  const feeRecipient = protocolParams.protocolFeeRecipientOverride ?? (isMayhemMode ? getMayhemFeeRecipientRandom() : getPumpSwapProtocolFeeRecipientRandom());
+  const feeRecipient = (protocolParams.protocolFeeRecipientOverride ? rotatePumpFeeRecipient(protocolParams.protocolFeeRecipientOverride) : undefined) ?? (isMayhemMode ? getMayhemFeeRecipientRandom() : getPumpSwapProtocolFeeRecipientRandom());
   const feeRecipientAta = getFeeRecipientAta(feeRecipient, quoteMint, quoteTokenProgram);
 
   // Build instructions

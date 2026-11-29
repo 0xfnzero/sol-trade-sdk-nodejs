@@ -99,7 +99,6 @@ See [the example index](examples/README.md) for configuration and offline versus
 | Area | Coverage |
 |------|----------|
 | DEX protocols | PumpFun, PumpSwap, Bonk, Meteora DAMM v2, Raydium AMM v4, Raydium CPMM |
-| Submit lanes | Default Solana RPC plus Jito, ZeroSlot, Temporal, Bloxroute, FlashBlock, BlockRazor, Astralane, Stellium, Lightspeed, Soyas, Speedlanding, Helius, and Solami; NextBlock remains Rust-blacklisted by default |
 | Trading workflows | `buySimple` / `sellSimple`, legacy buy/sell params, copy trading, sniper trading, address lookup tables, durable nonce, middleware, shared infrastructure |
 | Runtime | Node.js 18+, TypeScript, npm/yarn/pnpm projects |
 
@@ -113,7 +112,7 @@ See [the example index](examples/README.md) for configuration and offline versus
 4. **Raydium CPMM Trading**: Support for Raydium CPMM (Constant Product Market Maker) trading operations
 5. **Raydium AMM V4 Trading**: Support for Raydium AMM V4 (Automated Market Maker) trading operations
 6. **Meteora DAMM V2 Trading**: Support for Meteora DAMM V2 (Dynamic AMM) trading operations
-7. **Multiple MEV Protection**: Support for the Rust v5.0.2 SWQoS set, including Jito, ZeroSlot, Temporal, Bloxroute, FlashBlock, BlockRazor, Astralane, Stellium, Lightspeed, Soyas, Speedlanding, Helius, Solami, LunarLander, Glaive, and Default RPC
+7. **Multiple MEV Protection**: Support for the Rust v5.0.2 SWQoS set, including Jito, ZeroSlot, Temporal, Bloxroute, FlashBlock, BlockRazor, Astralane, Stellium, Lightspeed, Soyas, Speedlanding, Helius, Glaive, and Default RPC
 8. **Concurrent Trading**: Submit through every configured SWQoS provider plus the default RPC lane; the first accepted result can return early while slower routes continue submitting
 9. **Unified Trading Interface**: Use unified trading protocol types for trading operations, including Rust-parity `buySimple` / `sellSimple` intent params
 10. **Middleware System**: Support for custom instruction middleware to modify, add, or remove instructions before transaction execution
@@ -491,6 +490,22 @@ and GC effects; they measure neither provider/network latency nor production
 landing speed. Compare warmed runs with the same runtime, config and host load.
 
 <a id="documentation"></a>
+
+## Pump block0 fees and recipient rotation
+
+Pump/PumpSwap use the eight normal recipients effective 2026-11-25; old recipients supplied from historical events map to their replacements. Mayhem and buyback recipients are unchanged. Lunar Lander, Solami and Nextblock provider types, clients and configuration entries have been removed; migrate existing configurations to a supported provider.
+
+Automatic V1/V2/V3 bonding-curve buy/sell quotes accept `PumpBlock0Fee`. Supply the current Global rate, intended execution slot, curve creation slot and immutable exempt creator. Do not substitute the editable `creator`. Omission retains the previous zero-block0 assumption; explicit input budgets and minimum outputs remain caller-controlled. The announced rate is currently zero, but can change. PumpSwap is unaffected.
+
+```typescript
+import { PumpBlock0Fee } from 'sol-trade-sdk';
+// globalAccountData, slot and params come from your subscription/cache.
+params.block0Fee = PumpBlock0Fee.fromGlobalAccountData(globalAccountData, slot);
+// params.bondingCurve must include createdAtSlot and taxExemptCreator.
+```
+
+Refresh the context from account subscriptions; parsing/trading hot paths perform no RPC. Quotes conservatively apply the rate until the observed slot is past creation; only the immutable creator is exempt. Cached quotes use cached Global data and the caller's `CacheReadContext`; pass the payer when calling the cached quote helper directly. For official multi-hop swaps a taxed curve must be the fee-paying leg, otherwise the program can return 6113. The SDK does not guess or reorder the route.
+
 
 ## Documentation
 

@@ -187,14 +187,11 @@ export enum SwqosType {
   BlockRazor = 'BlockRazor',
   Node1 = 'Node1',
   Astralane = 'Astralane',
-  NextBlock = 'NextBlock',
   Helius = 'Helius',
   Stellium = 'Stellium',
   Lightspeed = 'Lightspeed',
   Soyas = 'Soyas',
   Speedlanding = 'Speedlanding',
-  Solami = 'Solami',
-  LunarLander = 'LunarLander',
   Glaive = 'Glaive',
   Triton = 'Triton',
   QuickNode = 'QuickNode',
@@ -235,7 +232,6 @@ export interface SwqosConfig {
 }
 
 const SWQOS_BLACKLISTED_TYPES = new Set<SwqosType>([
-  SwqosType.NextBlock,
 ]);
 
 export function isSwqosTypeBlacklisted(type: SwqosType): boolean {
@@ -606,6 +602,8 @@ import type { MiddlewareManager } from './middleware/traits';
 export const BondingCurveAccount = NativeBondingCurveAccount;
 
 export interface BondingCurveAccount {
+  createdAtSlot?: bigint;
+  taxExemptCreator?: PublicKey;
   discriminator: number;
   account: PublicKey;
   virtualTokenReserves: bigint;
@@ -624,6 +622,7 @@ export interface BondingCurveAccount {
  * PumpFun protocol parameters
  */
 export interface PumpFunParams {
+  block0Fee?: import("./common/pump_block0").PumpBlock0Fee;
   version?: PumpFunVersion;
   quoteTokenProgram?: PublicKey;
   minimumOutputAmount?: bigint;
@@ -1336,6 +1335,7 @@ export function simpleSellParamsToTradeSellParams(
 function mapPumpFunParams(p: PumpFunParams, version = PumpFunVersion.V3): PumpFunBuilderParams {
   const bc = p.bondingCurve;
   return {
+    block0Fee: p.block0Fee,
     version: p.version ?? version,
     quoteTokenProgram: p.quoteTokenProgram,
     minimumOutputAmount: p.minimumOutputAmount,
@@ -1343,6 +1343,8 @@ function mapPumpFunParams(p: PumpFunParams, version = PumpFunVersion.V3): PumpFu
     quoteTransferFeeBps: p.quoteTransferFeeBps,
     buybackRecipient: p.buybackRecipient,
     bondingCurve: {
+      createdAtSlot: bc.createdAtSlot,
+      taxExemptCreator: bc.taxExemptCreator,
       complete: bc.complete,
       account: bc.account,
       virtualTokenReserves: parserU64BigInt(bc.virtualTokenReserves, 'virtualTokenReserves'),
@@ -3112,3 +3114,5 @@ export * from './trading/pumpswap_preparation';
 export * from './stock_catalog';
 export {CandidateRouteGraph} from './trading/route_candidates';
 export { PumpSwapRoutingConfig } from './trading/pumpswap_routing';
+
+export { PumpBlock0Fee } from './common/pump_block0';

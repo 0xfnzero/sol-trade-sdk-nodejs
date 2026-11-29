@@ -19,14 +19,11 @@ export enum SwqosType {
   BlockRazor = 'BlockRazor',
   Node1 = 'Node1',
   Astralane = 'Astralane',
-  NextBlock = 'NextBlock',
   Helius = 'Helius',
   Stellium = 'Stellium',
   Lightspeed = 'Lightspeed',
   Soyas = 'Soyas',
   Speedlanding = 'Speedlanding',
-  Solami = 'Solami',
-  LunarLander = 'LunarLander',
   Glaive = 'Glaive',
   Triton = 'Triton',
   QuickNode = 'QuickNode',
@@ -71,7 +68,6 @@ export class GasFeeStrategy {
   ): void {
     const allTypes = [
       SwqosType.Jito,
-      SwqosType.NextBlock,
       SwqosType.ZeroSlot,
       SwqosType.Temporal,
       SwqosType.Bloxroute,
@@ -84,8 +80,6 @@ export class GasFeeStrategy {
       SwqosType.Soyas,
       SwqosType.Speedlanding,
       SwqosType.Helius,
-      SwqosType.Solami,
-      SwqosType.LunarLander,
       SwqosType.Glaive,
     ];
 

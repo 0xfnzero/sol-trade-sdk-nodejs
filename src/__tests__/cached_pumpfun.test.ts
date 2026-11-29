@@ -86,3 +86,17 @@ describe('current PumpFun quote against independent official 2.0.0 oracle',()=>{
   expect(()=>prepareCachedPumpFun(new AccountCacheSnapshot(f.accounts),f.hint,ctx,wsol,BigInt(v.amount))).toThrow('Missing cached');
  });
 });
+
+it('reads block0 from cached Global and exempts the immutable creator without RPC',()=>{
+ const f=fixture(oracle.vectors[0]),creator=PublicKey.unique(),payer=PublicKey.unique();
+ const c=Buffer.alloc(206);f.curve.copy(c);c.writeBigUInt64LE(100n,166);creator.toBuffer().copy(c,174);
+ const g=Buffer.alloc(1104);f.g.copy(g);g.writeBigUInt64LE(500n,1096);
+ f.accounts.get(f.hint.pool.toBase58())!.data=c;f.accounts.get(PUMPFUN_GLOBAL_ACCOUNT.toBase58())!.data=g;
+ const state=cachedPumpFun(new AccountCacheSnapshot(f.accounts),f.hint,ctx);
+ for(const buy of [true,false]){
+  const taxed=quoteCachedPumpFunExactIn(state,1000000n,buy,100,payer);
+  const exempt=quoteCachedPumpFunExactIn(state,1000000n,buy,100,creator);
+  expect(taxed.estimatedNetAmountOut).toBeLessThan(exempt.estimatedNetAmountOut);
+  expect(taxed.fees.protocolFeeBps-exempt.fees.protocolFeeBps).toBe(500n);
+ }
+});
