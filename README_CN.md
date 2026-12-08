@@ -33,7 +33,7 @@
     <a href="https://discord.gg/vuazbGkqQE">Discord</a>
 </p>
 
-当前版本：**11.0.1**。升级前请阅读 [迁移说明](RELEASE_NOTES.md)；历史变更见 [版本记录](CHANGELOG_CN.md)。
+当前版本：**12.0.1**。升级前请阅读 [迁移说明](RELEASE_NOTES.md)；历史变更见 [版本记录](CHANGELOG_CN.md)。
 
 ## 目录
 
@@ -63,10 +63,10 @@ Pump.fun 全局默认 V3，可按单笔交易切换 V1/V2/V3；[版本配置、�
 | Node.js | [sol-parser-sdk-nodejs](https://github.com/0xfnzero/sol-parser-sdk-nodejs) | DEX 交易与账户事件解析 | `v0.11.0` |
 | Python | [sol-parser-sdk-python](https://github.com/0xfnzero/sol-parser-sdk-python) | DEX 交易与账户事件解析 | `v0.11.0` |
 | Go | [sol-parser-sdk-golang](https://github.com/0xfnzero/sol-parser-sdk-golang) | DEX 交易与账户事件解析 | `v0.11.0` |
-| Rust | [sol-trade-sdk](https://github.com/0xfnzero/sol-trade-sdk) | 交易构建、签名与多通道提交 | `v12.0.0` |
-| Node.js | [sol-trade-sdk-nodejs](https://github.com/0xfnzero/sol-trade-sdk-nodejs) | 交易构建、签名与多通道提交 | `v11.0.1` |
-| Python | [sol-trade-sdk-python](https://github.com/0xfnzero/sol-trade-sdk-python) | 交易构建、签名与多通道提交 | `v11.0.1` |
-| Go | [sol-trade-sdk-golang](https://github.com/0xfnzero/sol-trade-sdk-golang) | 交易构建、签名与多通道提交 | `v11.0.1` |
+| Rust | [sol-trade-sdk](https://github.com/0xfnzero/sol-trade-sdk) | 交易构建、签名与多通道提交 | `v12.0.1` |
+| Node.js | [sol-trade-sdk-nodejs](https://github.com/0xfnzero/sol-trade-sdk-nodejs) | 交易构建、签名与多通道提交 | `v12.0.1` |
+| Python | [sol-trade-sdk-python](https://github.com/0xfnzero/sol-trade-sdk-python) | 交易构建、签名与多通道提交 | `v12.0.1` |
+| Go | [sol-trade-sdk-golang](https://github.com/0xfnzero/sol-trade-sdk-golang) | 交易构建、签名与多通道提交 | `v12.0.1` |
 | Rust | [sol-shred-sdk](https://github.com/0xfnzero/sol-shred-sdk) | 原始 Shred 解码与 ShredStream 指令事件 | `v7.0.0` |
 | Rust | [solana-streamer](https://github.com/0xfnzero/solana-streamer) | gRPC / ShredStream 订阅与事件流封装 | `v7.0.0` |
 | Rust | [sol-trade-router-sdk](https://github.com/0xfnzero/sol-trade-router-sdk) | 链上多跳 Router 与客户端 SDK | `v0.5.0` |
@@ -76,7 +76,7 @@ Pump.fun 全局默认 V3，可按单笔交易切换 V1/V2/V3；[版本配置、�
 ## 安装
 
 ```sh
-npm install sol-trade-sdk@11.0.1
+npm install sol-trade-sdk@12.0.1
 ```
 
 运行仓库示例或参与开发时，再克隆源码：
@@ -407,7 +407,7 @@ const provider: SwqosConfig = {
 
 同步了 Pump/PumpSwap 2026-11-25 起使用的 8 个常规手续费收款地址；从历史事件传入的旧地址会映射到新地址。Mayhem 和 buyback 地址不变。Lunar Lander、Solami、Nextblock 的服务类型、客户端与配置入口已移除，已有配置请改用仍受支持的服务。
 
-Pump 内盘 V1/V2/V3 的自动买卖报价支持 `PumpBlock0Fee`。使用最新 Global 的费率、预计执行 slot，以及完整曲线的创建 slot 和不可变免税创建者；不能用可编辑的 `creator` 代替。上下文缺省时保留 block0 为零的旧行为，显式输入预算和最小输出仍由调用者负责。当前官方公告费率为零，不代表将来永远为零。PumpSwap 不收取此费用。
+Pump 内盘 V1/V2/V3 的自动买卖报价支持 `PumpBlock0Fee`。使用最新 Global 的费率、预计执行 slot，以及完整曲线的创建 slot 和不可变免税创建者；不能用可编辑的 `creator` 代替。上下文缺省时保留 block0 为零的旧行为，显式输入预算和最小输出仍由调用者负责。**2026 年 12 月 6 日核验主网 Global 为 100 bps（1%）**，对应更新 slot 为 **477516894**。必须读取实时税率，不要硬编码此快照。事件或手动构造参数需同时补齐费用上下文、创建 slot 和不可变免税创建者；只设置税率而创建 slot 仍为零时，报价仍按免税处理。缺少上下文会高估输出，可能导致低滑点交易失败（6042）；免税资格按自己的 payer 判断，不是被跟单的钱包。PumpSwap 不收取此费用。
 
 ```typescript
 import { PumpBlock0Fee } from 'sol-trade-sdk';

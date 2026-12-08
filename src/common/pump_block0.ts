@@ -1,5 +1,8 @@
 import { PublicKey } from '@solana/web3.js';
-/** Caller-maintained Global snapshot and intended execution slot; no hot-path RPC. */
+/** Caller-maintained Global snapshot and intended execution slot; no hot-path RPC.
+ * Also supply the curve creation slot and immutable exempt creator. Missing context
+ * or a zero creation slot retains legacy zero-tax behavior, not proof of exemption.
+ */
 export class PumpBlock0Fee {
   constructor(public readonly block0TaxBps: bigint, public readonly currentSlot: bigint) {
     for (const n of [block0TaxBps, currentSlot]) if (typeof n !== "bigint" || n < 0n || n >= 1n << 64n) throw new RangeError('Expected u64');
